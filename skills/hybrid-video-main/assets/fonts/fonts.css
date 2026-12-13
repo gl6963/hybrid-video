@@ -1,0 +1,91 @@
+/* 自托管字体池（Hybrid Code-Video V2.0）
+ * 彻底淘汰系统默认 Microsoft YaHei / Consolas / SimHei，确保跨机 100% 确定性渲染。
+ * 使用方式：将本目录（fonts/）复制到项目或共享目录，在 HTML <head> 引入 fonts.css，
+ * 并在 <body> 内放置离屏预热块（aria-hidden="true"）同时触发所有字重加载，避免 --determinism 懒加载漂移。
+ */
+
+@font-face {
+  font-family: 'IBM Plex Sans SC';
+  src: url('./IBMPlexSansSC-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans SC';
+  src: url('./IBMPlexSansSC-SemiBold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans SC';
+  src: url('./IBMPlexSansSC-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Source Han Serif SC';
+  src: url('./SourceHanSerifSC-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Source Han Serif SC';
+  src: url('./SourceHanSerifSC-Heavy.otf') format('opentype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('./Inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('./Inter-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./JetBrainsMono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./JetBrainsMono-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --font-sans: 'Inter', 'IBM Plex Sans SC', sans-serif;
+  --font-serif: 'Source Han Serif SC', serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Sans SC', monospace;
+
+  /* 1920x1080 V2.0 硬性大字阶梯（严禁非装饰 <=20px 蚂蚁字） */
+  --fs-hero-num: 132px;   /* 110–160px 英雄大数字 */
+  --fs-h1: 60px;          /* 52–72px 核心主标题 */
+  --fs-h2: 38px;          /* 34–44px 次级章标/节标题 */
+  --fs-sub: 44px;         /* 42–48px 单行底部字幕 */
+  --fs-label: 28px;       /* 26–32px 信息标注/按钮/吊牌 */
+  --fs-min-floor: 22px;   /* 绝对不可跌破的最小可读字号 */
+}

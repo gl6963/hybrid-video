@@ -1,0 +1,79 @@
+{
+  "description": "Default AI news & technical RSS/Atom feeds (verified reachable without API keys). Users can add/remove feeds or append personal RSSHub / X list RSS URLs anytime.",
+  "feeds": [
+    {
+      "name": "OpenAI News",
+      "url": "https://openai.com/news/rss.xml",
+      "tier": "T1",
+      "category": "official_lab"
+    },
+    {
+      "name": "Anthropic News",
+      "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml",
+      "tier": "T1",
+      "category": "official_lab"
+    },
+    {
+      "name": "Anthropic Engineering",
+      "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml",
+      "tier": "T1",
+      "category": "official_lab"
+    },
+    {
+      "name": "Google AI Blog",
+      "url": "https://blog.google/technology/ai/rss/",
+      "tier": "T1",
+      "category": "official_lab"
+    },
+    {
+      "name": "Google DeepMind",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "tier": "T1",
+      "category": "official_lab"
+    },
+    {
+      "name": "Hugging Face Blog",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "tier": "T1",
+      "category": "open_source"
+    },
+    {
+      "name": "NVIDIA Blog",
+      "url": "https://blogs.nvidia.com/feed/",
+      "tier": "T1",
+      "category": "official_lab"
+    },
+    {
+      "name": "Vercel Blog",
+      "url": "https://vercel.com/atom",
+      "tier": "T1",
+      "category": "dev_tools"
+    },
+    {
+      "name": "Cloudflare Blog",
+      "url": "https://blog.cloudflare.com/rss/",
+      "tier": "T1",
+      "category": "dev_tools"
+    },
+    {
+      "name": "Simon Willison",
+      "url": "https://simonwillison.net/atom/everything/",
+      "tier": "T2",
+      "category": "indie_engineer"
+    },
+    {
+      "name": "TechCrunch AI",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "tier": "T3",
+      "category": "tech_media"
+    },
+    {
+      "name": "The Verge AI",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "tier": "T3",
+      "category": "tech_media"
+    }
+  ],
+  "custom_x_or_rsshub_feeds": [
+  ]
+}

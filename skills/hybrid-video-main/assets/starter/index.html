@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hybrid Video Starter</title>
+<link rel="stylesheet" href="./fonts/fonts.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0B0E14; }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--hv-bg, #0E1116);
+    font-family: var(--hv-font-sans, 'IBM Plex Sans SC', sans-serif);
+    color: var(--hv-ink, #F3F4F6);
+  }
+  #l1-canvas, #l2-webgl, #l3-svg, #dom-world, #hud-layer {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    pointer-events: none;
+  }
+  #hud-subtitle {
+    position: absolute;
+    left: 50%;
+    bottom: 42px;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    padding: 10px 28px;
+    border-radius: var(--hv-radius, 10px);
+    background: var(--hv-sub-bg, rgba(14, 17, 22, 0.88));
+    color: var(--hv-sub-fg, #F9FAFB);
+    border: 1px solid var(--hv-sub-border, rgba(255, 255, 255, 0.12));
+    font-family: var(--hv-font-sans, 'IBM Plex Sans SC', sans-serif);
+    font-size: var(--fs-sub, 42px);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    white-space: nowrap;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30);
+  }
+  #font-preloader {
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="l1-canvas" width="1920" height="1080"></canvas>
+  <canvas id="l2-webgl" width="1920" height="1080"></canvas>
+  <svg id="l3-svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+    <g id="svg-world"></g>
+  </svg>
+  <div id="dom-world"></div>
+  <div id="hud-layer">
+    <div id="hud-subtitle"><span class="sub-txt"></span></div>
+  </div>
+</div>
+
+<div id="font-preloader" aria-hidden="true">
+  <span style="font-family:'IBM Plex Sans SC';font-weight:400;">预热正则</span>
+  <span style="font-family:'IBM Plex Sans SC';font-weight:600;">预热中粗</span>
+  <span style="font-family:'IBM Plex Sans SC';font-weight:700;">预热粗体</span>
+  <span style="font-family:'Source Han Serif SC';font-weight:700;">预热宋体粗</span>
+  <span style="font-family:'Source Han Serif SC';font-weight:900;">预热宋体特粗</span>
+  <span style="font-family:'Inter';font-weight:400;">Inter 0123456789</span>
+  <span style="font-family:'Inter';font-weight:700;">Inter Bold 0123456789</span>
+  <span style="font-family:'JetBrains Mono';font-weight:400;">Mono 200</span>
+  <span style="font-family:'JetBrains Mono';font-weight:700;">Mono 404</span>
+</div>
+
+<script type="module">
+import { THEME } from './theme.template.js';
+import { createStage, loadSubtitlesFromWordsUrl } from './stage-core.js';
+import { drawSourceBar, drawVignette } from './ui-kit.template.js';
+import { createGsapDirector } from './gsap-director.js';
+import { seg } from './motion-kit.js';
+
+window.DUR = 6.0;
+window.READY = false;
+
+const stage = createStage({ stageEl: document.getElementById('stage'), theme: THEME });
+const director = createGsapDirector({
+  duration: window.DUR,
+  theme: THEME,
+  initialState: { camX: 0, camY: 0, zoom: 1.0, progress: 0 },
+});
+
+director.tl.to(director.state, { progress: 1, zoom: 1.08, duration: 1.2, ease: 'theme.camera' }, 0.3);
+
+let subs = [];
+function renderFrame(t) {
+  const s = director.seek(t);
+  stage.beginFrame(t, { x: s.camX, y: s.camY, zoom: s.zoom });
+  const ctx = stage.ctx;
+
+  // 在此自由绘制主舞台：Code-Video / 实证聚焦 / AIGC 帧序列融合
+  ctx.fillStyle = THEME.colors.ink;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `900 ${THEME.typeScale.title}px ${THEME.fonts.display}`;
+  ctx.fillText('Hybrid Video Starter', 0, 0);
+
+  drawVignette(ctx, THEME);
+  drawSourceBar(ctx, THEME, { tag: 'STARTER', label: 'Hybrid Video Runtime', sublabel: '1080p @ 30fps', progress: seg(t, 0.2, 0.7) });
+  stage.setSubtitle(subs, t);
+  stage.endFrame();
+}
+
+window.render = renderFrame;
+(async () => {
+  try { subs = await loadSubtitlesFromWordsUrl('./words.json'); } catch { subs = []; }
+  await document.fonts.ready;
+  renderFrame(0);
+  window.READY = true;
+})();
+</script>
+</body>
+</html>
