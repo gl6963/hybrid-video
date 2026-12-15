@@ -7,9 +7,10 @@
 ## 一、确定性纯函数渲染契约
 
 Headless Playwright 会乱序抽帧（`--determinism`）与多进程并发渲染，每个分段或封面页必须满足：
-1. **全局暴露**：`window.DUR = <精确秒数>`、`window.render = (t) => { ... }`，字体/图片/帧序列加载完毕后再置 `window.READY = true`。
-2. **GSAP 暂停态寻道**：所有补间挂入 `director.tl`（`paused: true`），每帧仅 `director.seek(t)`，绝不在 `onStart`/`onComplete` 累加依赖播放顺序的状态。
+1. **全局暴露与 9 字重全量预热**：`window.DUR = <精确秒数>`、`window.render = (t) => { ... }`。页面须预热 `fonts.css` 全部 9 个字重（`IBM Plex Sans SC` 400/600/700、`Source Han Serif SC` 700/900、`Inter` 400/700、`JetBrains Mono` 400/700），并在初始化中执行 `await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); await document.fonts.ready;`，待图片/帧序列加载完毕后再置 `window.READY = true`，杜绝懒加载引发 0.1% 级确定性像素漂移。
+2. **每帧无条件清屏与 GSAP 暂停态寻道**：`renderFrame(t)` 开头须重置矩阵并清空 `1920×1080` 画布（即便条件分支跳过 `stage.beginFrame` 也不留上一帧残影）；所有补间挂入 `director.tl`（`paused: true`），每帧仅 `director.seek(t)`，绝不在 `onStart`/`onComplete` 累加依赖播放顺序的状态。
 3. **零随机漂移**：任何抖动、噪点、微倾角统一用 `seededRng(seed)` 或确定性三角函数，禁用 `Math.random()` / `Date.now()`。
+4. **封面与 AIGC 裁切比例规范**：裁切静图（如 `cover_16x9.html` / `cover_3x4.html` 复用 AIGC 图）一律基于 `img.naturalWidth / img.naturalHeight` 百分比计算源框，严禁假设 1920×1080 像素坐标硬裁。
 
 ---
 
@@ -31,7 +32,7 @@ Headless Playwright 会乱序抽帧（`--determinism`）与多进程并发渲染
   - `findWordTime(wordsData, '关键词', { segIdx, after, before, occurrence, fallback })` / `director.atWord(...)`（长段推荐传 `segIdx` 或 `after` 杜绝早匹配错位）
   - `director.burst` / `anticipateStrike` / `crowdWave` / `drawStroke` / `morphPath` / `arcMove`
 - **`motion-kit.js`**：`createCameraRig`、`evalCameraTrack`、`solveFollowCamera`、`handoffCamera`、`burstHold`、`brakeTilt`、`dampedStep`、`staggerWave`、`seededRng`、`ease`、`LAG`
-- **`mech-sfx.py`**：按 `sfx_cues.json` 为分段语音合成轻机械音效并做两遍 `-14 LUFS` 标准化
+- **`mech-sfx.py`**：按 `sfx_cues.json`（每项 `{ t, type, dur, gain }`）为分段语音合成轻机械音效并做两遍 `-14 LUFS` 标准化。内置 12 种原生 `type`：`servo_glide`（平滑滑轨）、`turbine_rev`（加速蓄力）、`hydraulic_clamp`（重型夹紧/闸门砸落）、`ratchet_clicks`（精密棘轮刻度）、`metal_lock` / `airlock_clunk`（金属锁扣/重落印）、`meter_charge`（数值阶梯充能）、`rod_thud`（低频撞击）、`alert_ping`（双音告警）、`weld_sparks`（高频电弧）、`gear_mesh`（齿轮咬合）、`paper_zip`（纸张/卡片划过）。
 
 ---
 

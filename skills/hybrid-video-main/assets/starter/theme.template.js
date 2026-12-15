@@ -21,7 +21,7 @@ export const THEME = {
   fonts: {
     display: "'Source Han Serif SC', serif",
     sans: "'IBM Plex Sans SC', 'Inter', sans-serif",
-    mono: "'JetBrains Mono', 'Inter', monospace",
+    mono: "'JetBrains Mono', 'IBM Plex Sans SC', 'Inter', monospace",
   },
 
   typeScale: {

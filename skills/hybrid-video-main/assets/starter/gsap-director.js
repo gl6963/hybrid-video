@@ -76,20 +76,37 @@ export function findWordTime(wordsData, keyword, {
     maxT = Math.min(maxT, Number(segments[segIdx].end) + 0.15);
   }
 
+  // 第一轮：严格词首前缀匹配（确保返回值始终是 target 真实首字的 start，杜绝滑窗提前 1–1.5s 触发）
   let hit = 0;
   for (let i = 0; i < words.length; i++) {
     const wt = Number(words[i].start);
     if (wt < minT || wt > maxT) continue;
+    const first = norm(words[i].word || words[i].text);
+    if (!first) continue;
+    if (!target.startsWith(first) && !first.startsWith(target)) continue;
+
     let acc = '';
-    for (let j = i; j < Math.min(words.length, i + 10); j++) {
+    for (let j = i; j < Math.min(words.length, i + 12); j++) {
       if (Number(words[j].start) > maxT) break;
       acc += norm(words[j].word || words[j].text);
-      if (acc === target || acc.includes(target)) {
+      if (acc.startsWith(target)) {
         hit++;
         if (hit === occurrence) return wt;
+        i = j;
         break;
       }
-      if (acc.length > target.length + 6) break;
+      if (!target.startsWith(acc)) break;
+    }
+  }
+
+  // 第二轮兜底：仅在单 token 内部包含子串时触发（如单 token "GPT63" 查 "63"），仍精准落在该 token 起点
+  hit = 0;
+  for (let i = 0; i < words.length; i++) {
+    const wt = Number(words[i].start);
+    if (wt < minT || wt > maxT) continue;
+    if (norm(words[i].word || words[i].text).includes(target)) {
+      hit++;
+      if (hit === occurrence) return wt;
     }
   }
   return fallback;

@@ -206,15 +206,44 @@ function generateSrtFromWords(wordsJsonPath, srtOutPath, { maxChars = 20, pauseG
     return text.replace(/[，。！？；：、,!?;:]+$/g, '').trim();
   };
 
-  const splitLongTokens = (toks) => {
+  const sliceSourceByTokens = (sourceText, slices) => {
+    const cleanSrc = String(sourceText || '').trim();
+    if (!cleanSrc) return null;
+    const totalTokNormLen = slices.reduce(
+      (sum, sl) => sum + sl.reduce((a, t) => a + norm(t.word).length, 0),
+      0
+    );
+    if (!totalTokNormLen || norm(cleanSrc).length !== totalTokNormLen) return null;
+
+    const isNormChar = (ch) => /[\w\u4e00-\u9fff]/.test(ch);
+    const outTexts = [];
+    let pos = 0;
+    for (let sIdx = 0; sIdx < slices.length; sIdx++) {
+      const need = slices[sIdx].reduce((a, t) => a + norm(t.word).length, 0);
+      while (pos < cleanSrc.length && /[，。！？；：、,!?;:\s]/.test(cleanSrc[pos])) pos++;
+      const segStart = pos;
+      let seen = 0;
+      while (pos < cleanSrc.length && seen < need) {
+        if (isNormChar(cleanSrc[pos])) seen++;
+        pos++;
+      }
+      while (pos < cleanSrc.length && /[%℃°”’」』）】)]/.test(cleanSrc[pos])) pos++;
+      const piece = cleanSrc.slice(segStart, pos).replace(/[，。！？；：、,!?;:]+$/g, '').trim();
+      outTexts.push(piece);
+    }
+    return outTexts.every(Boolean) ? outTexts : null;
+  };
+
+  const splitLongTokens = (toks, sourceText = '') => {
     const totalW = toks.reduce((a, t) => a + weightOf(t.word), 0);
     if (totalW <= maxChars || toks.length <= 2) {
-      return [{ start: Number(toks[0].start), end: Math.max(Number(toks[0].start) + 0.25, Number(toks[toks.length - 1].end)), text: joinTokens(toks) }];
+      const text = sourceText ? sourceText.replace(/[，。！？；：、,!?;:]+$/g, '').trim() : joinTokens(toks);
+      return [{ start: Number(toks[0].start), end: Math.max(Number(toks[0].start) + 0.25, Number(toks[toks.length - 1].end)), text }];
     }
     const numParts = Math.ceil(totalW / maxChars);
     const targetW = totalW / numParts;
     const BREAK_AFTER = new Set(['的', '了', '在', '把', '向', '和', '与', '到', '让', '被', '给', '就', '却', '但', '而', '从', '对', '用', '为']);
-    const out = [];
+    const slices = [];
     let startIdx = 0;
     for (let p = 0; p < numParts - 1; p++) {
       let bestIdx = -1;
@@ -243,15 +272,18 @@ function generateSrtFromWords(wordsJsonPath, srtOutPath, { maxChars = 20, pauseG
         }
         while (bestIdx < toks.length - 1 && isAtomicPair(toks[bestIdx - 1].word, toks[bestIdx].word)) bestIdx++;
       }
-      const slice = toks.slice(startIdx, bestIdx);
-      out.push({ start: Number(slice[0].start), end: Math.max(Number(slice[0].start) + 0.25, Number(slice[slice.length - 1].end)), text: joinTokens(slice) });
+      slices.push(toks.slice(startIdx, bestIdx));
       startIdx = bestIdx;
     }
     const tail = toks.slice(startIdx);
-    if (tail.length) {
-      out.push({ start: Number(tail[0].start), end: Math.max(Number(tail[0].start) + 0.25, Number(tail[tail.length - 1].end)), text: joinTokens(tail) });
-    }
-    return out;
+    if (tail.length) slices.push(tail);
+
+    const preserved = sliceSourceByTokens(sourceText, slices);
+    return slices.map((slice, idx) => ({
+      start: Number(slice[0].start),
+      end: Math.max(Number(slice[0].start) + 0.25, Number(slice[slice.length - 1].end)),
+      text: preserved ? preserved[idx] : joinTokens(slice),
+    }));
   };
 
   const cues = [];
@@ -308,7 +340,7 @@ function generateSrtFromWords(wordsJsonPath, srtOutPath, { maxChars = 20, pauseG
             text: m.text.replace(/[，。！？；：、,.!?;:]+$/g, '').trim(),
           });
         } else {
-          cues.push(...splitLongTokens(m.toks));
+          cues.push(...splitLongTokens(m.toks, m.text));
         }
       }
     }

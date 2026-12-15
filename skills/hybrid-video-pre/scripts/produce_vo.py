@@ -330,7 +330,7 @@ def main():
         "--dir", str(verify_dir),
     ])
 
-    print(f"\n[DONE] 黄金链路全部通过！可直接将 {input_dir} 移交 hybrid-code-video(-lite)。")
+    print(f"\n[DONE] 黄金链路全部通过！可直接将 {input_dir} 移交 hybrid-video-main。")
 
 
 if __name__ == "__main__":

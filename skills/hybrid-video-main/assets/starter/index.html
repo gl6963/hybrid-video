@@ -99,9 +99,14 @@ director.tl.to(director.state, { progress: 1, zoom: 1.08, duration: 1.2, ease: '
 
 let subs = [];
 function renderFrame(t) {
+  const ctx = stage.ctx;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = THEME.colors.bg;
+  ctx.fillRect(0, 0, 1920, 1080);
+
   const s = director.seek(t);
   stage.beginFrame(t, { x: s.camX, y: s.camY, zoom: s.zoom });
-  const ctx = stage.ctx;
 
   // 在此自由绘制主舞台：Code-Video / 实证聚焦 / AIGC 帧序列融合
   ctx.fillStyle = THEME.colors.ink;
@@ -119,6 +124,7 @@ function renderFrame(t) {
 window.render = renderFrame;
 (async () => {
   try { subs = await loadSubtitlesFromWordsUrl('./words.json'); } catch { subs = []; }
+  await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
   await document.fonts.ready;
   renderFrame(0);
   window.READY = true;
